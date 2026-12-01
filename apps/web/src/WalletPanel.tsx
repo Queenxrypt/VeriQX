@@ -8,32 +8,10 @@ import {
   type ConnectResult,
   type NetworkReading,
 } from "./qorex.js";
+import { ReadinessChecks } from "./ReadinessChecks.js";
+import { Status, Technical } from "./ui.js";
 
 type WalletState = { kind: "idle" } | { kind: "connecting" } | ConnectResult;
-
-const box: React.CSSProperties = { border: "1px solid #ccc", borderRadius: 6, padding: "0.75rem 1rem", marginTop: "0.75rem" };
-
-function Status({ tone, label, children }: { tone: "ok" | "warn" | "bad" | "info"; label: string; children?: React.ReactNode }): JSX.Element {
-  const color = { ok: "#1b5e20", warn: "#8a5a00", bad: "#b00020", info: "#333" }[tone];
-  const mark = { ok: "✓", warn: "!", bad: "✕", info: "i" }[tone];
-  return (
-    <div style={{ ...box, borderColor: color }} role="status">
-      <strong style={{ color }}>
-        <span aria-hidden="true">[{mark}]</span> {label}
-      </strong>
-      {children && <div style={{ marginTop: "0.35rem" }}>{children}</div>}
-    </div>
-  );
-}
-
-function Technical({ text }: { text: string }): JSX.Element {
-  return (
-    <details style={{ marginTop: "0.35rem" }}>
-      <summary>Technical detail</summary>
-      <code style={{ wordBreak: "break-all" }}>{text}</code>
-    </details>
-  );
-}
 
 function NetworkStatus({ network }: { network: NetworkReading | null }): JSX.Element {
   if (!network) return <Status tone="info" label="Network: checking…" />;
@@ -155,6 +133,7 @@ export function WalletPanel(): JSX.Element {
             Key type reported by QoreX: <code>{wallet.algo}</code>
           </Status>
           <NetworkStatus network={network} />
+          <ReadinessChecks address={wallet.address} />
         </>
       )}
     </section>
