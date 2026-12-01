@@ -21,7 +21,7 @@ export function Technical({ text }: { text: string }): JSX.Element {
   return (
     <details style={{ marginTop: "0.35rem" }}>
       <summary>Technical detail</summary>
-      <code style={{ wordBreak: "break-all" }}>{text}</code>
+      <code style={{ wordBreak: "break-all", whiteSpace: "pre-wrap", display: "block" }}>{text}</code>
     </details>
   );
 }

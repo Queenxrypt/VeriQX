@@ -69,7 +69,14 @@ function PqcStatus({ check }: { check: PqcKeyCheck | null }): JSX.Element {
 }
 
 /** Read-only checks for the connected address. No signing, no transactions. */
-export function ReadinessChecks({ address }: { address: string }): JSX.Element {
+export function ReadinessChecks({
+  address,
+  onBalance,
+}: {
+  address: string;
+  /** Called with the uqor balance once read, or null while checking or when the check failed. */
+  onBalance?: (uqor: string | null) => void;
+}): JSX.Element {
   const [balance, setBalance] = useState<BalanceCheck | null>(null);
   const [pqc, setPqc] = useState<PqcKeyCheck | null>(null);
   const [run, setRun] = useState(0);
@@ -80,12 +87,17 @@ export function ReadinessChecks({ address }: { address: string }): JSX.Element {
     let current = true; // ignore answers that arrive after the address changed
     setBalance(null);
     setPqc(null);
-    void checkBalance(REST_URL, address).then((r) => current && setBalance(r));
+    onBalance?.(null);
+    void checkBalance(REST_URL, address).then((r) => {
+      if (!current) return;
+      setBalance(r);
+      onBalance?.(r.kind === "ok" ? r.uqor : null);
+    });
     void checkPqcKey(REST_URL, address).then((r) => current && setPqc(r));
     return () => {
       current = false;
     };
-  }, [address, run]);
+  }, [address, run]); // onBalance is a stable state setter
 
   const busy = balance === null || pqc === null;
 

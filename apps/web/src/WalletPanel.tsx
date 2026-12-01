@@ -9,6 +9,7 @@ import {
   type NetworkReading,
 } from "./qorex.js";
 import { ReadinessChecks } from "./ReadinessChecks.js";
+import { TestTransaction } from "./TestTransaction.js";
 import { Status, Technical } from "./ui.js";
 
 type WalletState = { kind: "idle" } | { kind: "connecting" } | ConnectResult;
@@ -50,6 +51,7 @@ export function WalletPanel(): JSX.Element {
   const [wallet, setWallet] = useState<WalletState>({ kind: "idle" });
   const [network, setNetwork] = useState<NetworkReading | null>(null);
   const [installed, setInstalled] = useState<boolean>(() => isQorexAvailable());
+  const [balanceUqor, setBalanceUqor] = useState<string | null>(null);
 
   const connected = wallet.kind === "connected";
 
@@ -80,6 +82,7 @@ export function WalletPanel(): JSX.Element {
     // QoreX documents no disconnect method: this forgets the account in VeriQX only.
     setWallet({ kind: "idle" });
     setNetwork(null);
+    setBalanceUqor(null);
   }
 
   return (
@@ -133,7 +136,8 @@ export function WalletPanel(): JSX.Element {
             Key type reported by QoreX: <code>{wallet.algo}</code>
           </Status>
           <NetworkStatus network={network} />
-          <ReadinessChecks address={wallet.address} />
+          <ReadinessChecks address={wallet.address} onBalance={setBalanceUqor} />
+          <TestTransaction address={wallet.address} networkOk={network?.kind === "testnet"} balanceUqor={balanceUqor} />
         </>
       )}
     </section>
