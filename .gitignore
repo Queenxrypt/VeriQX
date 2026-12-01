@@ -1,0 +1,16 @@
+# Local research copies of official QoreChain sources (kept locally, not committed)
+reference/
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# Environment files: never commit. Commit .env.example only.
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
