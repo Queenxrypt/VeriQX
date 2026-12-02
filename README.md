@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://veriqxapp.xyz"><strong>Live app</strong></a> ·
   <a href="https://github.com/Queenxrypt/VeriQX">Repository</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#how-verification-works">How verification works</a> ·
@@ -27,6 +28,8 @@ VeriQX is a diagnostics and verification tool for the **QoreChain Diana testnet*
 2. **Look up an existing transaction.** Paste any transaction hash to inspect its on-chain verification evidence. This is read-only: QoreX is never opened and no approval is requested.
 
 It was built for QoreChain's [Build Before Q-Day](https://docs.qorechain.io/build-before-qday/overview/) hackathon, at the Quantum Pass level: an app that sends a hybrid post-quantum transaction and reads it back from the chain. The app is built on the official `create-qorechain-dapp` starter (see [Credits](#credits)).
+
+**Live app:** <https://veriqxapp.xyz>
 
 > [!IMPORTANT]
 > VeriQX works on the QoreChain testnet only. Use a throwaway testnet wallet. Testnet QOR has no value, and VeriQX never asks for a seed phrase or private key.
