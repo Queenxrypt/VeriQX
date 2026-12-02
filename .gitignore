@@ -14,3 +14,8 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Local AI-assistant instructions (kept locally, not committed)
+/AGENTS.md
+/CLAUDE.md
+/FIRST_IMPLEMENTATION_PROMPT.md

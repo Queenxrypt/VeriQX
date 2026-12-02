@@ -405,7 +405,6 @@ VeriQX/
 ├── AI_USAGE.md                  # How AI was used to build VeriQX
 ├── INTEGRATION_NOTES.md         # Sourced notes on the QoreX and QoreChain APIs used
 ├── PROJECT_BRIEF.md             # Product scope and acceptance criteria
-├── AGENTS.md, CLAUDE.md, FIRST_IMPLEMENTATION_PROMPT.md   # Development guidelines
 └── LICENSE
 ```
 
