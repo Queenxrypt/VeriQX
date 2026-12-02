@@ -1,27 +1,72 @@
-// Small shared status components. Status is shown by text and a symbol, not color alone.
+// Shared UI primitives. Status is always shown by an icon and a text label, never colour alone.
+import { useState } from "react";
 
-export type Tone = "ok" | "warn" | "bad" | "info";
+import { Icon, type IconName } from "./brand/Icon.js";
 
-const box: React.CSSProperties = { border: "1px solid #ccc", borderRadius: 6, padding: "0.75rem 1rem", marginTop: "0.75rem" };
+/** ok: passed · warn: not checked / needs attention · bad: failed · info: neutral · progress: in progress */
+export type Tone = "ok" | "warn" | "bad" | "info" | "progress";
+
+const MARK: Record<Tone, IconName | null> = { ok: "check", warn: "alert", bad: "x", info: "info", progress: null };
+
+function Mark({ tone, size }: { tone: Tone; size: number }): JSX.Element {
+  const icon = MARK[tone];
+  return icon ? <Icon name={icon} size={size} /> : <span className="spinner" style={{ width: size - 2, height: size - 2 }} aria-hidden="true" />;
+}
 
 export function Status({ tone, label, children }: { tone: Tone; label: string; children?: React.ReactNode }): JSX.Element {
-  const color = { ok: "#1b5e20", warn: "#8a5a00", bad: "#b00020", info: "#333" }[tone];
-  const mark = { ok: "✓", warn: "!", bad: "✕", info: "i" }[tone];
   return (
-    <div style={{ ...box, borderColor: color }} role="status">
-      <strong style={{ color }}>
-        <span aria-hidden="true">[{mark}]</span> {label}
-      </strong>
-      {children && <div style={{ marginTop: "0.35rem" }}>{children}</div>}
+    <div className={`status tone-${tone}`} role="status">
+      <span className="status-mark" aria-hidden="true">
+        <Mark tone={tone} size={16} />
+      </span>
+      <strong className="status-label">{label}</strong>
+      {children && <div className="status-body">{children}</div>}
     </div>
   );
 }
 
-export function Technical({ text }: { text: string }): JSX.Element {
+/** Short status pill: icon + label. "loading" is shown as in progress. */
+export function Badge({ tone, children }: { tone: Tone | "loading"; children: React.ReactNode }): JSX.Element {
+  const t: Tone = tone === "loading" ? "progress" : tone;
   return (
-    <details style={{ marginTop: "0.35rem" }}>
-      <summary>Technical detail</summary>
-      <code style={{ wordBreak: "break-all", whiteSpace: "pre-wrap", display: "block" }}>{text}</code>
+    <span className={`badge tone-${t}`}>
+      <Mark tone={t} size={13} />
+      {children}
+    </span>
+  );
+}
+
+/** Raw technical detail for developers, collapsed by default. */
+export function Technical({ text, label = "Technical detail" }: { text: string; label?: string }): JSX.Element {
+  return (
+    <details className="tech">
+      <summary>{label}</summary>
+      <pre>{text}</pre>
     </details>
   );
+}
+
+/** Copies a value (address, hash). Falls back silently if the clipboard is unavailable. */
+export function CopyButton({ value, label = "Copy" }: { value: string; label?: string }): JSX.Element {
+  const [done, setDone] = useState(false);
+  async function copy(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(value);
+      setDone(true);
+      setTimeout(() => setDone(false), 1500);
+    } catch {
+      setDone(false);
+    }
+  }
+  return (
+    <button type="button" className="copy-btn" onClick={() => void copy()} aria-label={`${label} to clipboard`}>
+      <Icon name={done ? "check" : "copy"} size={13} />
+      {done ? "Copied" : label}
+    </button>
+  );
+}
+
+/** qor1abcd…wxyz for compact displays. The full value is always available next to it. */
+export function shorten(value: string, head = 10, tail = 6): string {
+  return value.length > head + tail + 1 ? `${value.slice(0, head)}…${value.slice(-tail)}` : value;
 }

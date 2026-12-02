@@ -1,12 +1,17 @@
 // Read a transaction back from QoreChain and decide, from the chain's own answer,
 // whether its hybrid signature was verified. Read-only. INTEGRATION_NOTES.md section 5.
 //
-// Rule: "verified" only when the lookup returned the transaction, tx_response.code is 0,
-// and a pqc_hybrid_verify event has status exactly "verified" for the expected signer.
+// Rule: "verified" only when the lookup returned the transaction that was asked for
+// (tx_response.txhash equals the requested hash), tx_response.code is 0, and a
+// pqc_hybrid_verify event has status exactly "verified" for the expected signer.
+// Without an expected signer the result is "verified-signer-not-compared", never "verified".
 
 const TX_HASH = /^[0-9A-F]{64}$/;
 const SUCCESS_STATUS = "verified";
 const TIMEOUT_MS = 10_000;
+
+/** Cosmos SDK gRPC "NotFound": the body QoreChain returns with HTTP 404 for an unknown or not-yet-indexed tx. */
+const GRPC_NOT_FOUND = 5;
 
 /** Upper-case 64-hex hash, or null. Checked before it goes into a URL path. */
 export function normalizeTxHash(input: string): string | null {
@@ -37,11 +42,15 @@ export type Verdict =
   | { kind: "event-missing"; evidence: Evidence; isKeyRegistration: boolean }
   | { kind: "event-not-success"; evidence: Evidence; statuses: string[] }
   | { kind: "signer-mismatch"; evidence: Evidence; expected: string; found: string[] }
+  /** Chain verified a hybrid signature, but there was no wallet address to compare the signer with. */
+  | { kind: "verified-signer-not-compared"; evidence: Evidence; signers: string[] }
+  /** The lookup answered with a different transaction than the one requested. */
+  | { kind: "hash-mismatch"; requested: string; returned: string }
   | { kind: "unreadable"; detail: string };
 
 export type Lookup =
   | { kind: "found"; body: unknown }
-  | { kind: "not-found" } // HTTP 404 code 5: not in a block (or not indexed) yet
+  | { kind: "not-found" } // HTTP 404 with body code 5: not in a block (or not indexed) yet
   | { kind: "failed"; detail: string };
 
 /** GET /cosmos/tx/v1beta1/txs/{HASH}. `hash` must come from normalizeTxHash. */
@@ -58,8 +67,13 @@ export async function lookupTx(rest: string, hash: string): Promise<Lookup> {
       body = null;
     }
     if (res.status === 200) return { kind: "found", body };
-    if (res.status === 404) return { kind: "not-found" };
     const msg = (body as { message?: unknown } | null)?.message;
+    // Only QoreChain's own "tx not found" answer means pending. Any other 404 (for example a
+    // missing /lcd route on the host) is a lookup failure, not a pending transaction.
+    if (res.status === 404 && (body as { code?: unknown } | null)?.code === GRPC_NOT_FOUND) return { kind: "not-found" };
+    if (res.status === 404) {
+      return { kind: "failed", detail: `HTTP 404 that is not QoreChain's "tx not found" answer${typeof msg === "string" ? `: ${msg}` : ""}` };
+    }
     return { kind: "failed", detail: `HTTP ${res.status}${typeof msg === "string" ? `: ${msg}` : ""}` };
   } catch (e) {
     const aborted = e instanceof Error && e.name === "AbortError";
@@ -90,13 +104,20 @@ function pqcHint(codespace: string, code: number): string | null {
   return null;
 }
 
-/** Decide from a real lookup body. `expectedSigner` is the connected address, if known. */
-export function evaluateTx(body: unknown, expectedSigner?: string): Verdict {
+/**
+ * Decide from a real lookup body. `requestedHash` is the hash that was looked up (from normalizeTxHash).
+ * `expectedSigner` is the connected address, or null when no wallet is connected.
+ */
+export function evaluateTx(body: unknown, requestedHash: string, expectedSigner: string | null): Verdict {
   const b = body as { tx_response?: Record<string, unknown>; tx?: Record<string, any> } | null;
   const r = b?.tx_response;
   const tx = b?.tx;
   if (!r || !tx || typeof r.code !== "number" || typeof r.txhash !== "string") {
     return { kind: "unreadable", detail: `Unexpected lookup response: ${JSON.stringify(body).slice(0, 300)}` };
+  }
+  const returned = r.txhash.toUpperCase();
+  if (!TX_HASH.test(requestedHash) || returned !== requestedHash) {
+    return { kind: "hash-mismatch", requested: requestedHash, returned: r.txhash };
   }
   const events = (Array.isArray(r.events) ? r.events : []) as Ev[];
   const hybridEvents = events
@@ -130,7 +151,8 @@ export function evaluateTx(body: unknown, expectedSigner?: string): Verdict {
   if (verifiedFor.length === 0) {
     return { kind: "event-not-success", evidence, statuses: hybridEvents.map((e) => e.status ?? "(no status)") };
   }
-  if (expectedSigner && !verifiedFor.includes(expectedSigner)) {
+  if (!expectedSigner) return { kind: "verified-signer-not-compared", evidence, signers: verifiedFor };
+  if (!verifiedFor.includes(expectedSigner)) {
     return { kind: "signer-mismatch", evidence, expected: expectedSigner, found: verifiedFor };
   }
   return { kind: "verified", evidence };

@@ -1,0 +1,90 @@
+/* VeriQX design tokens: neutral foundation, one dark violet accent.
+   Contrast figures are against --c-bg (#FAF9F7) unless noted. */
+:root {
+  /* Neutrals */
+  --c-bg: #faf9f7; /* page */
+  --c-surface: #ffffff; /* cards */
+  --c-surface-2: #f4f2ef; /* subtle fills, inputs */
+  --c-surface-3: #ecebe7; /* pressed / track */
+  --c-line: #e6e3de; /* borders, dividers */
+  --c-line-strong: #d5d1ca;
+  --c-text: #16151a; /* 17.4:1 */
+  --c-text-2: #3b3942; /* 11:1 */
+  --c-muted: #6c6975; /* 5.3:1 */
+  --c-faint: #8f8c97; /* decorative only, never body text */
+
+  /* Dark surfaces (workspace sidebar, footer, code) */
+  --c-dark: #15141a;
+  --c-dark-2: #1d1c23;
+  --c-dark-3: #2a2931;
+  --c-dark-line: #2f2e36;
+  --c-on-dark: #f5f4f1;
+  --c-on-dark-muted: #a9a6b1; /* 7.6:1 on --c-dark */
+
+  /* Brand violet: used selectively */
+  --c-violet: #5428a8; /* 8.9:1, primary actions, links, active states */
+  --c-violet-hover: #43208a;
+  --c-violet-tint: #efeaf8; /* selected backgrounds, chips */
+  --c-violet-wash: #f6f3fb; /* section band */
+  --c-violet-line: #dcd2f0;
+  --c-violet-on-dark: #b9a3f0; /* 8.2:1 on --c-dark */
+
+  /* Status (always paired with an icon and a label) */
+  --c-ok: #1c7c4a; /* 5.3:1 on its bg */
+  --c-ok-bg: #e9f5ee;
+  --c-ok-line: #c4e2d0;
+  --c-warn: #8f5400;
+  --c-warn-bg: #fcf3e2;
+  --c-warn-line: #f0dbb1;
+  --c-bad: #b3362c;
+  --c-bad-bg: #fbecea;
+  --c-bad-line: #f1cbc5;
+  --c-neutral: #5d5a66;
+  --c-neutral-bg: #f1f0ed;
+  --c-neutral-line: #e1ded8;
+
+  /* Type */
+  --f-sans: "Inter Tight Variable", "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --t-hero: clamp(2.6rem, 1.4rem + 4.6vw, 5.4rem);
+  --t-h2: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
+  --t-h3: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  --t-lead: clamp(1.08rem, 1rem + 0.35vw, 1.28rem);
+  --t-body: 1rem;
+  --t-small: 0.9rem;
+  --t-xs: 0.8rem;
+
+  --lh-display: 1.02;
+  --lh-heading: 1.15;
+  --lh-body: 1.6;
+  --track-display: -0.032em;
+  --track-heading: -0.025em;
+
+  /* Spacing, 4px base */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+  --s-9: 6rem;
+  --s-10: 8rem;
+
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3rem);
+  --max-w: 76rem;
+
+  /* Shape, depth, motion */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 2px rgb(22 21 26 / 0.05);
+  --shadow-2: 0 1px 2px rgb(22 21 26 / 0.04), 0 8px 24px -12px rgb(22 21 26 / 0.12);
+  --shadow-3: 0 2px 6px rgb(22 21 26 / 0.05), 0 32px 64px -28px rgb(40 22 90 / 0.28);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 160ms;
+}

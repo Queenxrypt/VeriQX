@@ -1,58 +1,32 @@
-# QoreChain full-stack web starter
+# VeriQX web app (`apps/web`)
 
-A minimal [Vite](https://vitejs.dev) + React + TypeScript dApp that uses
-[`@qorechain/sdk`](https://github.com/qorechain/qorechain-sdk) to:
+This folder is the VeriQX application. **See the [root README](../../README.md)** for what VeriQX does, how verification works, setup and reproduction steps.
 
-- connect to QoreChain testnet (`createClient`),
-- read a native balance for an address you enter, and
-- read the tokenomics overview (`qor_getTokenomicsOverview`).
+## Origin
 
-## Prerequisites
-
-- **Node.js >= 20**.
-- A reachable QoreChain **REST** endpoint (`VITE_QORE_REST_URL`) for balances and
-  an **EVM JSON-RPC** endpoint (`VITE_QORE_EVM_RPC_URL`) for the `qor_*`
-  namespace. Both default to localhost. Point them at a testnet
-  (`qorechain-diana`) or mainnet (`qorechain-vladi`) node, or a local node.
-
-## Setup & run
+This folder was generated with the official QoreChain starter, [`create-qorechain-dapp`](https://www.npmjs.com/package/create-qorechain-dapp) 0.14.0, using the `fullstack-web` template:
 
 ```sh
-pnpm install
-cp .env.example .env   # the scaffolder already does this for you
-pnpm dev               # http://localhost:5173
+npx --yes create-qorechain-dapp@0.14.0 apps/web -t fullstack-web --network testnet --package-manager pnpm --yes --no-install
 ```
 
-Configure endpoints in `.env` (only `VITE_`-prefixed vars are exposed to the
-browser):
+From the starter, VeriQX keeps:
+- the Vite + React + TypeScript setup;
+- the `/lcd` REST proxy in `vite.config.ts`;
+- the `@qorechain/sdk` balance and tokenomics tools, now in `src/StarterTools.tsx` under *Developer tools*.
 
-| Variable               | Purpose                | Default                 |
-| ---------------------- | ---------------------- | ----------------------- |
-| `VITE_QORE_REST_URL`     | Native REST (balances) | `/lcd` (the dev server proxy) |
-| `QORE_REST_PROXY_TARGET` | Where `/lcd` goes      | the chosen network's REST     |
-| `VITE_QORE_EVM_RPC_URL`  | EVM JSON-RPC (`qor_*`) | the chosen network's EVM RPC  |
+The starter is QoreChain's work; VeriQX builds on it.
 
-The public REST API sends no CORS headers, so the browser reaches it through the
-Vite dev and preview servers (`/lcd`, see `vite.config.ts`). For production,
-serve the app behind a proxy that forwards `/lcd` the same way.
+## Commands
 
-## Build / type-check
+Run these from this folder. `corepack pnpm` uses the pinned pnpm 12.23.0.
 
 ```sh
-pnpm typecheck   # tsc --noEmit
-pnpm build       # type-check + vite build
+corepack pnpm install
+corepack pnpm dev         # http://localhost:5173
+corepack pnpm typecheck   # tsc --noEmit
+corepack pnpm build       # tsc --noEmit && vite build -> dist/
+corepack pnpm preview     # serve dist/ locally, with the /lcd proxy
 ```
 
-## Using `@qorechain/sdk` before it is published
-
-`@qorechain/sdk` is published to npm - once published, `pnpm install` just
-works. Until then, scaffold with the CLI's `--local` flag to rewrite the
-dependency to a `file:` link into the SDK monorepo, after building the workspace
-packages:
-
-```sh
-# at the qorechain-sdk monorepo root
-pnpm -r build
-# then scaffold with --local
-npx create-qorechain-dapp my-dapp --template fullstack-web --local
-```
+Configuration is optional. Every value defaults to QoreChain Diana testnet, and `.env.example` lists the variables. In production, `vercel.json` rewrites `/lcd/*` to `https://api-testnet.qore.host/*`.

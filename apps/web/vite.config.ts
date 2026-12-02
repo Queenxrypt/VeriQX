@@ -1,13 +1,13 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
-// The public REST API sends no CORS headers, so the browser reaches it through
-// the dev (and preview) server: /lcd/* is forwarded to QORE_REST_PROXY_TARGET.
-// In production, serve the app behind a proxy that does the same, or set
-// VITE_QORE_REST_URL to an endpoint that allows your origin.
+// The browser reaches the QoreChain REST API at the same-origin path /lcd. In dev and
+// preview, this server forwards /lcd/* to QORE_REST_PROXY_TARGET (default: Diana testnet).
+// In production, vercel.json rewrites /lcd/* to the same API. (The public testnet REST API
+// now also sends Access-Control-Allow-Origin: *, but the same-origin route does not depend on it.)
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
-  const target = env.QORE_REST_PROXY_TARGET || "http://localhost:1317";
+  const target = env.QORE_REST_PROXY_TARGET || "https://api-testnet.qore.host";
   const proxy = {
     "/lcd": { target, changeOrigin: true, rewrite: (p: string) => p.replace(/^\/lcd/, "") },
   };

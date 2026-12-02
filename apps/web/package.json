@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.23.0",
   "description": "A minimal Vite + React + TypeScript QoreChain dApp using @qorechain/sdk to read balances and tokenomics.",
   "scripts": {
     "dev": "vite",
@@ -11,6 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "5.3.0",
+    "@fontsource-variable/inter-tight": "5.3.0",
     "@qorechain/qorex-types": "0.1.0",
     "@qorechain/sdk": "^0.14.0",
     "cosmjs-types": "0.11.0",
