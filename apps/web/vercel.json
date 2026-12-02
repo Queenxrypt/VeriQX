@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npx --yes corepack@0.35.0 pnpm install --frozen-lockfile",
+  "buildCommand": "npm run build",
   "rewrites": [{ "source": "/lcd/:path*", "destination": "https://api-testnet.qore.host/:path*" }]
 }

@@ -279,9 +279,10 @@ These are public endpoints, not secrets. `.env` is git-ignored, and no secrets b
 
 `apps/web/vercel.json` rewrites `/lcd/:path*` to `https://api-testnet.qore.host/:path*`, so the production build reads QoreChain through the same path as the development server. On Vercel:
 
-- Set the project's **Root Directory** to `apps/web`.
-- Use the build command `pnpm build` and the output directory `dist`.
-- Set the environment variable `ENABLE_EXPERIMENTAL_COREPACK=1` so that Vercel uses the pnpm version pinned in `package.json`.
+- Set the project's **Root Directory** to `apps/web`. The output directory is `dist`.
+- Leave the Install Command and Build Command overrides off, so the commands in `vercel.json` are used. No environment variables are needed.
+
+The install command, `npx --yes corepack@0.35.0 pnpm install --frozen-lockfile`, runs a fixed Corepack release instead of relying on the Corepack bundled with the build image. Corepack then runs the pnpm version pinned in `package.json` (`pnpm@12.23.0`), which can read the lockfile that pnpm 12 writes; older pnpm versions can't. The build command, `npm run build`, runs the same `tsc --noEmit && vite build` script from the installed dependencies.
 
 ## Reproducing the verification
 
